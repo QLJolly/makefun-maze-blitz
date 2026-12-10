@@ -37,60 +37,59 @@ def solve(data):
             if e >= 0:
                 end = off + e
 
-        # Layer-by-layer BFS. Visited cells are marked '#' in the grid
-        # itself, so there is no separate distance/visited structure and
-        # each neighbour costs a single bytearray read.
+        # Layer-by-layer BFS on a single queue with a head index, so no
+        # per-layer list is allocated. Visited cells are marked '#' in
+        # the grid itself, so there is no separate distance/visited
+        # structure and each neighbour costs a single bytearray read.
         grid[start] = WALL
-        frontier = [start]
+        q = [start]
+        head = 0
         dist = 0
         ans = -1
         up = -wp
         down = wp
-        while frontier:
+        while head < len(q):
             dist += 1
-            nxt = []
-            nxt_append = nxt.append
-            for u in frontier:
+            layer_end = len(q)
+            while head < layer_end:
+                u = q[head]
+                head += 1
                 # Up
                 v = u + up
                 if grid[v] != WALL:
                     if v == end:
                         ans = dist
-                        frontier = ()
+                        head = layer_end = len(q)
                         break
                     grid[v] = WALL
-                    nxt_append(v)
+                    q.append(v)
                 # Down
                 v = u + down
                 if grid[v] != WALL:
                     if v == end:
                         ans = dist
-                        frontier = ()
+                        head = layer_end = len(q)
                         break
                     grid[v] = WALL
-                    nxt_append(v)
+                    q.append(v)
                 # Left
                 v = u - 1
                 if grid[v] != WALL:
                     if v == end:
                         ans = dist
-                        frontier = ()
+                        head = layer_end = len(q)
                         break
                     grid[v] = WALL
-                    nxt_append(v)
+                    q.append(v)
                 # Right
                 v = u + 1
                 if grid[v] != WALL:
                     if v == end:
                         ans = dist
-                        frontier = ()
+                        head = layer_end = len(q)
                         break
                     grid[v] = WALL
-                    nxt_append(v)
-            else:
-                frontier = nxt
-                continue
-            break
+                    q.append(v)
         append_out(str(ans))
     return '\n'.join(out)
 
